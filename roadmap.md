@@ -4,3 +4,8 @@
 - [x] Student portfolio, certificate download, and QR modal.
 - [x] Public verification and simulated QR scan.
 - [x] Verify rules and desktop/mobile flows.
+
+## Blockchain evidence presentation
+- [x] Two-column evidence panels in all certificate details and verification results.
+- [x] Copy hash, inline verification QR, and consistent CAMPUS-001 issuer.
+- [x] Validate every certificate on desktop and phone; preserve existing flows.

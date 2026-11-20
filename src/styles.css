@@ -126,3 +126,18 @@
   .site-header button:last-child { width:30px; flex-shrink:0; }
   .site-header .wallet-label { max-width:100px; }
 }
+/* Shared off-chain / on-chain certificate comparison. */
+.evidence { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; }
+.evidence-block { border:1px solid var(--border); border-top:3px solid var(--primary); border-radius:8px; background:var(--card); padding:22px; }
+.evidence-block.personal { border-top-color:var(--info); background:color-mix(in oklch,var(--info-soft) 28%,var(--card)); display:flex; flex-direction:column; }
+.evidence-heading { display:flex; gap:12px; align-items:flex-start; padding-bottom:18px; border-bottom:1px solid var(--border); }
+.evidence-heading h3 { font-size:13px; font-weight:700; line-height:1.65; }
+.evidence-heading p { margin-top:5px; font-size:10px; color:var(--muted-foreground); }
+.evidence-icon { display:grid; place-items:center; width:36px; height:36px; flex-shrink:0; border-radius:6px; background:var(--secondary); color:var(--primary); }
+.evidence-icon.personal { background:var(--info-soft); color:var(--info); }
+.evidence-hash { padding:12px; border:1px solid var(--border); border-radius:6px; background:var(--muted); font-size:11px; line-height:1.8; word-break:break-all; }
+.evidence-privacy { display:flex; gap:8px; align-items:flex-start; margin-top:auto; padding-top:24px; font-size:11px; line-height:1.8; color:var(--info); }
+.evidence-privacy svg { flex-shrink:0; margin-top:2px; }
+.evidence-qr { display:flex; align-items:center; gap:16px; margin-top:20px; padding-top:18px; border-top:1px solid var(--border); }
+.evidence-qr svg { flex-shrink:0; }
+@media (max-width:640px) { .evidence { grid-template-columns:minmax(0,1fr); } .evidence-block { padding:18px; } }
