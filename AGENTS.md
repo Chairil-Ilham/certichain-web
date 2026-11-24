@@ -33,6 +33,6 @@ use the editor.
 
 ## Application architecture
 
-- Keep certificate models, dummy state, wallet simulation, hashing, and the Solana chain adapter in `src/services/`; this boundary allows replacement by Solana integration without coupling UI to a chain client.
+- Keep certificate models, state, Phantom wallet connection, hashing, and the Solana Anchor client in `src/services/` with IDL in `src/idl/`; this boundary keeps UI decoupled from chain calls.
 - Simulation data is in-memory React context shared across routes and resets on reload; no real authentication, persistence, or chain transactions are represented as operational.
 - Use route files for landing, admin, student, and public verification; shared navigation lives in the root layout.

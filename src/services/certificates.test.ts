@@ -1,5 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { webcrypto } from "node:crypto";
+
+const { MOCK_DEVNET_SIGNATURE } = vi.hoisted(() => ({
+  MOCK_DEVNET_SIGNATURE:
+    "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d8xKp9aB2cDe3Fg4Hj5Km6Np7Qr8St9Uv1Wx2Yz3Ab4Cd",
+}));
+
+vi.mock("./solanaService", () => ({
+  simpanBuktiToSolana: vi.fn().mockResolvedValue(MOCK_DEVNET_SIGNATURE),
+  connectPhantom: vi.fn().mockResolvedValue("7xKp9aB2cDe3Fg4Hj5Km6Np7Qr8St9Uv1Wx2Yz3Ab4Cd"),
+  disconnectPhantom: vi.fn().mockResolvedValue(undefined),
+  shortAddress: (address: string) =>
+    address.length > 10 ? `${address.slice(0, 4)}...${address.slice(-4)}` : address,
+}));
+
 import {
   initialCertificates,
   makeCertificate,
@@ -62,7 +76,7 @@ describe("Certificate simulation rules", () => {
     expect(cert.issuer).toBe("CAMPUS-001");
     expect(cert.hash).toMatch(/^[a-f0-9]{64}$/);
     expect(cert.hash).toBe(await documentHash(cert));
-    expect(cert.transaction).toMatch(/^[1-9A-HJ-NP-Za-km-z]{88}$/);
+    expect(cert.transaction).toBe(MOCK_DEVNET_SIGNATURE);
   });
   it("revokes a valid certificate while retaining issuance evidence and audit timestamp", () => {
     const original = sample(0);

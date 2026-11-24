@@ -1,6 +1,12 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { z } from "zod";
-import { simpanBuktiToSolana } from "./solanaService";
+import {
+  connectPhantom,
+  disconnectPhantom,
+  shortAddress,
+  simpanBuktiToSolana,
+} from "./solanaService";
 
 const requiredText = (label: string) =>
   z.string().trim().min(1, `${label} wajib diisi`).max(120, `${label} maksimal 120 karakter`);
@@ -132,8 +138,8 @@ export async function makeCertificate(
 
 type Store = {
   certificates: Certificate[];
-  wallet: boolean;
-  toggleWallet: () => void;
+  walletAddress: string | null;
+  toggleWallet: () => Promise<void>;
   issue: (input: CertificateInput) => Promise<Certificate>;
   revoke: (id: string) => void;
 };
@@ -141,7 +147,24 @@ const CertificateContext = createContext<Store | undefined>(undefined);
 
 export function CertificateProvider({ children }: { children: ReactNode }) {
   const [certificates, setCertificates] = useState(initialCertificates);
-  const [wallet, setWallet] = useState(false);
+  const [walletAddress, setWalletAddress] = useState<string | null>(null);
+  async function toggleWallet() {
+    try {
+      if (walletAddress) {
+        await disconnectPhantom();
+        setWalletAddress(null);
+        toast.success("Phantom Wallet diputuskan");
+      } else {
+        const address = await connectPhantom();
+        setWalletAddress(address);
+        toast.success(`Phantom Wallet terhubung: ${shortAddress(address)}`, {
+          description: address,
+        });
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gagal menghubungkan Phantom Wallet");
+    }
+  }
   async function issue(input: CertificateInput) {
     const cert = await makeCertificate(input, certificates);
     setCertificates((previous) => [cert, ...previous]);
@@ -152,7 +175,7 @@ export function CertificateProvider({ children }: { children: ReactNode }) {
   }
   return (
     <CertificateContext.Provider
-      value={{ certificates, wallet, toggleWallet: () => setWallet((v) => !v), issue, revoke }}
+      value={{ certificates, walletAddress, toggleWallet, issue, revoke }}
     >
       {children}
     </CertificateContext.Provider>

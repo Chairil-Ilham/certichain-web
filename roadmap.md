@@ -19,3 +19,11 @@
 - [x] Isolate the mock Solana evidence transaction in `solanaService.ts`.
 - [x] Show the one-second Devnet loading state and hash success notification.
 - [x] Verify issuance end to end on desktop and phone.
+
+## Solana Devnet, Phantom & Anchor integration
+
+- [x] Install locked `@solana/web3.js@1.95.8`, `@coral-xyz/anchor@0.29.0`, and `buffer`.
+- [x] Add `src/idl/certichain.json`.
+- [x] Implement Phantom connection and Anchor PDA `simpanBuktiToSolana` in `src/services/solanaService.ts`.
+- [x] Connect `toggleWallet()` and `issue()` in `src/services/certificates.tsx` and header UI.
+- [x] Use local hero image asset in `src/routes/index.tsx`.
