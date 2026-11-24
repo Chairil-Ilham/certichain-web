@@ -101,17 +101,10 @@ export function revokeCertificate(cert: Certificate, now = new Date().toISOStrin
 
 export function nextCertificateId(certificates: Certificate[]): string {
   const usedIds = new Set(certificates.map((certificate) => certificate.id));
-  let number = Math.max(
-    0,
-    ...certificates.map((certificate) => {
-      const match = /^CERT-(\d+)$/.exec(certificate.id);
-      return match ? Number(match[1]) : 0;
-    }),
-  );
   let candidate: string;
   do {
-    number += 1;
-    candidate = `CERT-${String(number).padStart(3, "0")}`;
+    const randomNumber = Math.floor(100 + Math.random() * 900);
+    candidate = `CERT-${randomNumber}`;
   } while (usedIds.has(candidate));
   return candidate;
 }
