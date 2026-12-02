@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { webcrypto } from "node:crypto";
 
 const { MOCK_DEVNET_SIGNATURE } = vi.hoisted(() => ({
@@ -39,6 +39,7 @@ const validInput: CertificateInput = {
 };
 
 describe("Certificate simulation rules", () => {
+  afterEach(() => vi.restoreAllMocks());
   it("uses CAMPUS-001 as the issuer for every dummy certificate", () => {
     expect(initialCertificates.map((c) => c.issuer)).toEqual([
       "CAMPUS-001",
@@ -64,14 +65,16 @@ describe("Certificate simulation rules", () => {
     expect(result.error.issues[0]?.message).toBe(message);
   });
   it("never chooses a certificate ID that is already present", () => {
-    const certificates = [...initialCertificates, { ...sample(0), id: "CERT-004" }];
-    expect(nextCertificateId(certificates)).toBe("CERT-005");
+    vi.spyOn(Math, "random").mockReturnValueOnce(0).mockReturnValueOnce(1.5 / 900);
+    const certificates = [...initialCertificates, { ...sample(0), id: "CERT-100" }];
+    expect(nextCertificateId(certificates)).toBe("CERT-101");
     expect(new Set(certificates.map((c) => c.id)).size).toBe(certificates.length);
   });
-  it("issues CERT-004 with a SHA-256 hash and valid status", async () => {
+  it("issues a random unused ID with a SHA-256 hash and valid status", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
     Object.defineProperty(globalThis, "crypto", { value: webcrypto, configurable: true });
     const cert = await makeCertificate(validInput, initialCertificates);
-    expect(cert.id).toBe("CERT-004");
+    expect(cert.id).toBe("CERT-100");
     expect(cert.status).toBe("VALID");
     expect(cert.issuer).toBe("CAMPUS-001");
     expect(cert.hash).toMatch(/^[a-f0-9]{64}$/);

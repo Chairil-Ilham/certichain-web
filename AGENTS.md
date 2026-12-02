@@ -36,3 +36,6 @@ use the editor.
 - Keep certificate models, state, Phantom wallet connection, hashing, and the Solana Anchor client in `src/services/` with IDL in `src/idl/`; this boundary keeps UI decoupled from chain calls.
 - Simulation data is in-memory React context shared across routes and resets on reload; no real authentication, persistence, or chain transactions are represented as operational.
 - Use route files for landing, admin, student, and public verification; shared navigation lives in the root layout.
+- Keep the optional local Express/Groq/Anchor server isolated under `server/`; never import its Node-only agent or Solana reader into `src/`, because rpc-websockets cannot bundle for hosted Workers.
+- Share only pure JSON retrieval and validation between the local server and hosted AI adapter; hosted inference must remain explicitly unavailable until Groq is connected, so missing credentials are never disguised as working AI.
+- Hash uploaded file bytes only in browser event handlers and send only the digest; file-byte hashes must not be presented as equivalent to certificate issuance JSON hashes.

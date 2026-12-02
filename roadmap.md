@@ -30,6 +30,7 @@
 
 ## AI assistant, local RAG & read-only Devnet agent
 
+- [ ] Register the user-confirmed public issuer wallet and test issuer matching.
 - [ ] Add six local knowledge rules and retrieval tests.
 - [ ] Add local Express server and hosted AI execution with secure Groq configuration.
 - [ ] Add read-only Devnet evidence reader and bounded agent tool loop.
