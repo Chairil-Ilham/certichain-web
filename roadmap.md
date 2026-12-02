@@ -27,3 +27,11 @@
 - [x] Implement Phantom connection and Anchor PDA `simpanBuktiToSolana` in `src/services/solanaService.ts`.
 - [x] Connect `toggleWallet()` and `issue()` in `src/services/certificates.tsx` and header UI.
 - [x] Use local hero image asset in `src/routes/index.tsx`.
+
+## AI assistant, local RAG & read-only Devnet agent
+
+- [ ] Add six local knowledge rules and retrieval tests.
+- [ ] Add local Express server and hosted AI execution with secure Groq configuration.
+- [ ] Add read-only Devnet evidence reader and bounded agent tool loop.
+- [ ] Add question and document-hash tools below public verification.
+- [ ] Verify AI, safety, hash privacy, and existing verification flows.
