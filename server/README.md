@@ -11,4 +11,6 @@ The platform refused changes to its managed `.gitignore`. Before creating a secr
 
 The hosted Lovable app cannot launch a separate Express process. Its hosted server function currently returns a clear unconfigured-Groq error, or a local no-match result without inference. Groq connection was declined during setup; hosted LLM and hosted on-chain agent are not operational. No alternate AI provider is silently substituted. Cloud activation automatically added public backend configuration to the root `.env`; it contains no Groq secret and was not manually edited.
 
+The managed sandbox strips custom Vite proxies. The UI falls back to the hosted adapter when `/api` returns 404; an ordinary local checkout uses the configured Express proxy.
+
 Anchor/web3 imports are isolated in this local `server/` tree and must never be imported into `src/`. This avoids the previous `rpc-websockets` build failure. The existing three protected certificate/IDL files are unchanged. AI conclusions are indications only; file-byte SHA-256 is not the issuance JSON SHA-256.

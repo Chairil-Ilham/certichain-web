@@ -30,9 +30,11 @@
 
 ## AI assistant, local RAG & read-only Devnet agent
 
-- [ ] Register the user-confirmed public issuer wallet and test issuer matching.
-- [ ] Add six local knowledge rules and retrieval tests.
-- [ ] Add local Express server and hosted AI execution with secure Groq configuration.
-- [ ] Add read-only Devnet evidence reader and bounded agent tool loop.
-- [ ] Add question and document-hash tools below public verification.
-- [ ] Verify AI, safety, hash privacy, and existing verification flows.
+- [x] Register the user-confirmed public issuer wallet and test issuer matching.
+- [x] Add six local knowledge rules and retrieval tests.
+- [x] Add local Express server and explicit hosted unconfigured-Groq adapter.
+- [x] Add read-only Devnet evidence reader and bounded agent tool loop; real CERT-001 lookup returns not found.
+- [x] Add question and browser-only document-hash tools below public verification.
+- [x] Verify retrieval, input rules, hash-only payload, existing verification, desktop/mobile layouts, and fixture-only trace/source rendering (37 tests pass).
+- [ ] Activate and verify live Groq answers and hosted agent — blocked: Groq connection declined; no credential supplied.
+- [ ] Exclude local server/.env from Git — blocked: platform refused managed .gitignore edits; no secret-bearing server/.env was created.

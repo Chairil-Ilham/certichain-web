@@ -7,6 +7,9 @@ export async function requestAi(endpoint: AiEndpoint, input: AiInput): Promise<A
   try {
     response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
   } catch { throw new Error("Server AI lokal tidak tersedia. Jalankan server lokal terlebih dahulu."); }
+  // The managed preview strips Vite proxies; use the hosted adapter on its 404.
+  // A local checkout with a working proxy continues to use the Express server.
+  if (response.status === 404) return hostedAi({ data: { endpoint, ...input } });
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const message = body && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : "Server AI lokal tidak tersedia atau gagal memproses permintaan.";
