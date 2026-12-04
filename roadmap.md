@@ -38,3 +38,11 @@
 - [x] Verify retrieval, input rules, hash-only payload, existing verification, desktop/mobile layouts, and fixture-only trace/source rendering (37 tests pass).
 - [ ] Activate and verify live Groq answers and hosted agent — blocked: Groq connection declined; no credential supplied.
 - [ ] Exclude local server/.env from Git — blocked: platform refused managed .gitignore edits; no secret-bearing server/.env was created.
+
+## Local demo accounts, student synchronization & AI presentation
+
+- [ ] Add local student master and role-based demo login/logout with an admin page gate.
+- [ ] Prefill issuance from registered students and register manual students after successful issuance.
+- [ ] Persist certificates locally and show portfolios by selected/logged-in student.
+- [ ] Clean AI markdown and suppress references/safety citations for out-of-scope RAG results.
+- [ ] Test demo rules and desktop/mobile flows without changing the Solana service or IDL.

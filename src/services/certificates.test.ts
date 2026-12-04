@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { webcrypto } from "node:crypto";
 
 const { MOCK_DEVNET_SIGNATURE } = vi.hoisted(() => ({
@@ -19,11 +20,14 @@ import {
   makeCertificate,
   revokeCertificate,
   documentHash,
-  STUDENT_NIM,
+  CertificateProvider,
+  useCertificates,
+  CERTIFICATES_KEY,
   certificateInputSchema,
   nextCertificateId,
   type CertificateInput,
 } from "./certificates";
+import { certificatesForStudent, initialStudents } from "./auth";
 
 function sample(index: number) {
   const cert = initialCertificates[index];
@@ -39,7 +43,8 @@ const validInput: CertificateInput = {
 };
 
 describe("Certificate simulation rules", () => {
-  afterEach(() => vi.restoreAllMocks());
+  beforeEach(() => localStorage.clear());
+  afterEach(() => { cleanup(); vi.restoreAllMocks(); });
   it("uses CAMPUS-001 as the issuer for every dummy certificate", () => {
     expect(initialCertificates.map((c) => c.issuer)).toEqual([
       "CAMPUS-001",
@@ -94,7 +99,9 @@ describe("Certificate simulation rules", () => {
     expect(result.revokedAt).toBe("2026-09-18T07:00:00.000Z");
   });
   it("only includes the simulated student's certificates in their portfolio", () => {
-    const owned = initialCertificates.filter((c) => c.nim === STUDENT_NIM);
+    const student = initialStudents.find(s => s.nim === "2021010001");
+    if (!student) throw new Error("Missing student");
+    const owned = certificatesForStudent(initialCertificates, student);
     expect(owned.map((c) => c.id)).toEqual(["CERT-001", "CERT-002"]);
     expect(owned.some((c) => c.name === "Nadia Putri")).toBe(false);
   });
@@ -103,5 +110,18 @@ describe("Certificate simulation rules", () => {
     const a = await documentHash(sample(0));
     const b = await documentHash({ ...sample(0), name: "Changed Dummy" });
     expect(a).not.toBe(b);
+  });
+  it("persists issued certificates and revocations through a provider reload", async () => {
+    Object.defineProperty(globalThis, "crypto", { value: webcrypto, configurable: true });
+    const first = renderHook(() => useCertificates(), { wrapper: CertificateProvider });
+    let issuedId = "";
+    await act(async () => { issuedId = (await first.result.current.issue(validInput)).id; });
+    act(() => first.result.current.revoke(issuedId));
+    await waitFor(() => expect(JSON.parse(localStorage.getItem(CERTIFICATES_KEY) ?? "[]")[0]?.status).toBe("REVOKED"));
+    first.unmount();
+    const second = renderHook(() => useCertificates(), { wrapper: CertificateProvider });
+    await waitFor(() => expect(second.result.current.certificates.find(c => c.id === issuedId)?.status).toBe("REVOKED"));
+    expect(second.result.current.certificates.find(c => c.id === issuedId)?.transaction).toBe(MOCK_DEVNET_SIGNATURE);
+    expect(second.result.current.certificates).toHaveLength(4);
   });
 });

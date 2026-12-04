@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as MahasiswaRouteImport } from './routes/mahasiswa'
 import { Route as VerifikasiRouteImport } from './routes/verifikasi'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MahasiswaRoute = MahasiswaRouteImport.update({
@@ -38,12 +44,14 @@ const VerifikasiRoute = VerifikasiRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/login': typeof LoginRoute
   '/mahasiswa': typeof MahasiswaRoute
   '/verifikasi': typeof VerifikasiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/login': typeof LoginRoute
   '/mahasiswa': typeof MahasiswaRoute
   '/verifikasi': typeof VerifikasiRoute
 }
@@ -51,20 +59,22 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/login': typeof LoginRoute
   '/mahasiswa': typeof MahasiswaRoute
   '/verifikasi': typeof VerifikasiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/mahasiswa' | '/verifikasi'
+  fullPaths: '/' | '/admin' | '/login' | '/mahasiswa' | '/verifikasi'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/mahasiswa' | '/verifikasi'
-  id: '__root__' | '/' | '/admin' | '/mahasiswa' | '/verifikasi'
+  to: '/' | '/admin' | '/login' | '/mahasiswa' | '/verifikasi'
+  id: '__root__' | '/' | '/admin' | '/login' | '/mahasiswa' | '/verifikasi'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  LoginRoute: typeof LoginRoute
   MahasiswaRoute: typeof MahasiswaRoute
   VerifikasiRoute: typeof VerifikasiRoute
 }
@@ -83,6 +93,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mahasiswa': {
@@ -105,6 +122,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  LoginRoute: LoginRoute,
   MahasiswaRoute: MahasiswaRoute,
   VerifikasiRoute: VerifikasiRoute,
 }

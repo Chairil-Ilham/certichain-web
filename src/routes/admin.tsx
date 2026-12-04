@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import {
   Plus,
@@ -12,6 +12,7 @@ import {
   Link2,
   Download,
   LoaderCircle,
+  LogIn,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ import {
   type Certificate,
   type CertificateInput,
 } from "@/services/certificates";
+import { useAuth, canUseAdmin } from "@/services/auth";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -51,6 +53,9 @@ export const Route = createFileRoute("/admin")({
 });
 function Admin() {
   const { certificates, issue, revoke } = useCertificates();
+  const { session, ready, students, addStudent } = useAuth();
+  const [studentChoice, setStudentChoice] = useState("");
+  const [studentFields, setStudentFields] = useState({ name: "", nim: "", program: "" });
   const [form, setForm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
@@ -64,6 +69,7 @@ function Admin() {
   );
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy || !canUseAdmin(session)) return;
     const data = new FormData(e.currentTarget);
     const input: CertificateInput = {
       name: String(data.get("name")).trim(),
@@ -80,6 +86,7 @@ function Admin() {
     setBusy(true);
     try {
       const c = await issue(parsed.data);
+      if (studentChoice === "manual") addStudent(parsed.data);
       setForm(false);
       setSelected(c);
       toast.success(`${c.id} berhasil diterbitkan dalam simulasi`, {
@@ -92,6 +99,8 @@ function Admin() {
       setBusy(false);
     }
   }
+  if (!ready) return <main className="container-wide min-h-[600px] py-16"><LoaderCircle className="animate-spin text-primary" aria-label="Memuat akun demo"/></main>;
+  if (!canUseAdmin(session)) return <main className="container-wide min-h-[600px] py-16"><section className="panel mx-auto max-w-lg p-7"><div className="icon-tile mb-5"><ShieldCheck size={23}/></div><h1 className="page-title">Masuk sebagai Admin Kampus</h1><p className="my-5 text-sm leading-7 text-muted-foreground">Pengelolaan dan penerbitan sertifikat tersedia untuk akun Admin Demo. Akun mahasiswa tetap dapat membuka portofolio dan verifikasi publik.</p><Button asChild><Link to="/login"><LogIn/>Login Admin</Link></Button><p className="mt-5 text-[11px] text-info">Simulasi lokal · Bukan kontrol akses kampus nyata.</p></section></main>;
   return (
     <DashboardLayout role="admin">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -102,7 +111,7 @@ function Admin() {
             Kelola kredensial akademik Universitas Nusantara.
           </p>
         </div>
-        <Button onClick={() => setForm(true)}>
+        <Button onClick={() => { setStudentChoice(""); setStudentFields({ name: "", nim: "", program: "" }); setForm(true); }}>
           <Plus />
           Terbitkan Sertifikat
         </Button>
@@ -240,6 +249,18 @@ function Admin() {
               <Database size={15} />
               Data Off-Chain · Gunakan data dummy saja
             </p>
+            <label className="field">Pilih Mahasiswa Terdaftar
+              <select required value={studentChoice} disabled={busy} onChange={e => {
+                const choice = e.target.value;
+                setStudentChoice(choice);
+                const student = students.find(s => s.nim === choice);
+                setStudentFields(student ? { name: student.name, nim: student.nim, program: student.program } : { name: "", nim: "", program: "" });
+              }}>
+                <option value="">Pilih mahasiswa</option>
+                {students.map(s => <option key={s.nim} value={s.nim}>{s.name} · {s.nim}</option>)}
+                <option value="manual">+ Input Mahasiswa Baru (Manual)</option>
+              </select>
+            </label>
             {[
               { name: "name", label: "Nama Mahasiswa", placeholder: "Contoh: Bima Saputra" },
               { name: "nim", label: "NIM", placeholder: "Contoh: 2021010001" },
@@ -263,6 +284,11 @@ function Admin() {
                   placeholder={f.placeholder}
                   required
                   maxLength={120}
+                  disabled={busy}
+                  {...(f.name === "name" || f.name === "nim" || f.name === "program" ? {
+                    value: studentFields[f.name],
+                    onChange: (event: React.ChangeEvent<HTMLInputElement>) => setStudentFields(previous => ({ ...previous, [f.name]: event.target.value })),
+                  } : {})}
                 />
               </label>
             ))}

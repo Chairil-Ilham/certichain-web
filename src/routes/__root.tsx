@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CertificateProvider } from "@/services/certificates";
+import { AuthProvider } from "@/services/auth";
 import { Header, Footer } from "@/components/certichain/shell";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -126,7 +127,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <CertificateProvider><Header/><Outlet /><Footer/><Toaster position="bottom-right"/></CertificateProvider>
+      <AuthProvider><CertificateProvider><Header/><Outlet /><Footer/><Toaster position="bottom-right"/></CertificateProvider></AuthProvider>
     </QueryClientProvider>
   );
 }

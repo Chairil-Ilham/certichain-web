@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { useLocalDemoState } from "./local-demo";
 import {
   connectPhantom,
   disconnectPhantom,
@@ -33,12 +34,11 @@ export type Certificate = CertificateInput & {
   transaction: string;
   revokedAt?: string;
 };
-export const STUDENT_NIM = "2021010001";
 export const initialCertificates: Certificate[] = [
   {
     id: "CERT-001",
     name: "Aditya Pratama",
-    nim: STUDENT_NIM,
+    nim: "2021010001",
     program: "Teknik Informatika",
     degree: "Sarjana Komputer",
     graduationDate: "2026-10-20",
@@ -51,7 +51,7 @@ export const initialCertificates: Certificate[] = [
   {
     id: "CERT-002",
     name: "Aditya Pratama",
-    nim: STUDENT_NIM,
+    nim: "2021010001",
     program: "Teknik Informatika",
     degree: "Blockchain Development Bootcamp",
     graduationDate: "2026-11-05",
@@ -76,6 +76,17 @@ export const initialCertificates: Certificate[] = [
     revokedAt: "2026-09-18T07:00:00.000Z",
   },
 ];
+
+export const CERTIFICATES_KEY = "certichain_certificates";
+const storedCertificateSchema = certificateInputSchema.extend({
+  id: z.string().min(1), hash: z.string().regex(/^[a-f0-9]{64}$/),
+  issuer: z.string().min(1), status: z.enum(["VALID", "REVOKED"]),
+  timestamp: z.string().datetime(), transaction: z.string().min(1),
+  revokedAt: z.string().datetime().optional(),
+}).transform(({ revokedAt, ...certificate }): Certificate => revokedAt ? { ...certificate, revokedAt } : certificate);
+const storedCertificatesSchema = z.array(storedCertificateSchema)
+  .refine(items => new Set(items.map(c => c.id)).size === items.length)
+  .transform(items => [...items, ...initialCertificates.filter(seed => !items.some(c => c.id === seed.id))]);
 
 export function canonicalDocument(input: CertificateInput) {
   return JSON.stringify({
@@ -139,7 +150,7 @@ type Store = {
 const CertificateContext = createContext<Store | undefined>(undefined);
 
 export function CertificateProvider({ children }: { children: ReactNode }) {
-  const [certificates, setCertificates] = useState(initialCertificates);
+  const [certificates, setCertificates] = useLocalDemoState<Certificate[]>(CERTIFICATES_KEY, storedCertificatesSchema, initialCertificates);
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   async function toggleWallet() {
     try {
