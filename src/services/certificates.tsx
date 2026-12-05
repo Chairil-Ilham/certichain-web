@@ -79,11 +79,12 @@ export const initialCertificates: Certificate[] = [
 
 export const CERTIFICATES_KEY = "certichain_certificates";
 const storedCertificateSchema = certificateInputSchema.extend({
-  id: z.string().min(1), hash: z.string().regex(/^[a-f0-9]{64}$/),
+  id: z.string().min(1), hash: z.string().min(1),
   issuer: z.string().min(1), status: z.enum(["VALID", "REVOKED"]),
   timestamp: z.string().datetime(), transaction: z.string().min(1),
   revokedAt: z.string().datetime().optional(),
-}).transform(({ revokedAt, ...certificate }): Certificate => revokedAt ? { ...certificate, revokedAt } : certificate);
+}).refine(c => /^[a-f0-9]{64}$/.test(c.hash) || initialCertificates.some(seed => seed.id === c.id && seed.hash === c.hash))
+  .transform(({ revokedAt, ...certificate }): Certificate => revokedAt ? { ...certificate, revokedAt } : certificate);
 const storedCertificatesSchema = z.array(storedCertificateSchema)
   .refine(items => new Set(items.map(c => c.id)).size === items.length)
   .transform(items => [...items, ...initialCertificates.filter(seed => !items.some(c => c.id === seed.id))]);

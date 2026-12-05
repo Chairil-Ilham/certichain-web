@@ -35,7 +35,7 @@ export function CertificateDetail({certificate:c}:{certificate:Certificate}) {
     </section>
   </div>;
 }
-export function QrDialog({certificate:c,open,onOpenChange}:{certificate:Certificate;open:boolean;onOpenChange:(v:boolean)=>void}) { return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="max-w-sm"><DialogTitle>QR Verifikasi Sertifikat</DialogTitle><DialogDescription>{c.id} · {c.name}</DialogDescription><div className="qr-wrapper"><QRCodeSVG value={verificationUrl(c.id)} size={220} marginSize={2}/></div><div className="text-center"><Status status={c.status}/><p className="mt-3 text-xs text-muted-foreground">Universitas Nusantara · Solana Devnet</p></div></DialogContent></Dialog>; }
+export function QrDialog({certificate:c,open,onOpenChange}:{certificate:Certificate;open:boolean;onOpenChange:(v:boolean)=>void}) { const [url,setUrl]=useState("");useEffect(()=>{setUrl(verificationUrl(c.id));},[c.id]);return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="max-w-sm"><DialogTitle>QR Verifikasi Sertifikat</DialogTitle><DialogDescription>{c.id} · {c.name}</DialogDescription><div className="qr-wrapper">{url&&<QRCodeSVG value={url} size={220} marginSize={2}/>}</div><div className="text-center"><Status status={c.status}/><p className="mt-3 text-xs text-muted-foreground">Universitas Nusantara · Solana Devnet</p></div></DialogContent></Dialog>; }
 export function downloadCertificate(c:Certificate) {
   const canvas=document.createElement("canvas");canvas.width=1400;canvas.height=1000;
   const ctx=canvas.getContext("2d");if(!ctx)return;

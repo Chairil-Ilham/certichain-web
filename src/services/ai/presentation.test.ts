@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { plainAiText, ragPresentation } from "./presentation";
+import { ragPresentation } from "./presentation";
 
 describe("RAG scope presentation", () => {
   it("marks empty-source results as out of scope rather than displaying unsupported advice", () => {

@@ -41,8 +41,8 @@
 
 ## Local demo accounts, student synchronization & AI presentation
 
-- [ ] Add local student master and role-based demo login/logout with an admin page gate.
-- [ ] Prefill issuance from registered students and register manual students after successful issuance.
-- [ ] Persist certificates locally and show portfolios by selected/logged-in student.
-- [ ] Clean AI markdown and suppress references/safety citations for out-of-scope RAG results.
-- [ ] Test demo rules and desktop/mobile flows without changing the Solana service or IDL.
+- [x] Add local student master and role-based demo login/logout with an admin page gate.
+- [x] Prefill issuance from registered students and register manual students after successful issuance.
+- [x] Persist certificates locally and show portfolios by selected/logged-in student, preserving the original dummy hashes.
+- [x] Clean AI markdown and suppress references/safety citations for out-of-scope RAG results.
+- [x] Pass 41 tests and desktop/mobile login, issuance, reload, QR, download, and verification flows; issuance and AI use isolated browser fixtures, not live transactions or inference. Solana service and IDL unchanged.
